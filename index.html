@@ -48,7 +48,7 @@ h1{margin:0;font-size:46px;line-height:1.2;font-weight:700}
  .panel{inset-inline:6vw auto;top:0;bottom:0;margin:0;padding:0;width:360px;display:flex;flex-direction:column;justify-content:center}
  .who{position:static;width:auto;height:auto;clip-path:none;margin-bottom:28px}
  .links>*,.links>:nth-child(n+5){grid-column:span 6}
- .links .call,.links .mail,.links .hear{grid-column:span 12}
+ .links .call,.links .mail{grid-column:span 12}
  .links>*{flex-direction:row;justify-content:flex-start;gap:14px;padding:12px 18px;font-size:16px;width:100%}
  .links bdi{display:block;margin-inline-start:auto;font-size:14px;opacity:.85}
 }
@@ -84,8 +84,6 @@ const CARD = {
   email:    "",
   site:     "",
   linkedin: "",
-  audio:    "",                          // ملف صوت جنب الصفحة، مثال: "hello.mp3". لو فاضي الجهاز بيقرا الجملة اللي تحت
-  hello:    "أهلا، أنا عبير أحمد الباز، معلمة علوم في مدارس الفرسان. سعيدة بمعرفتكم."
 };
 /* ============================================== */
 </script>
@@ -94,43 +92,17 @@ const CARD = {
 const $ = id => document.getElementById(id), root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const T = {
-  ar: { call:'اتصال', wa:'واتساب', mail:'إيميل', qr:'الكود', back:'رجوع', save:'احفظ جهة الاتصال', copied:'الرابط اتنسخ', site:'الموقع', li:'لينكد إن', hear:'اسمعني', stop:'إيقاف', mute:'الجهاز ده مش بيدعم الصوت العربي', none:'البيان ده لسه ما اتضافش', local:'المشاركة هتشتغل بعد رفع الكارت على رابط', saved:'افتح الملف واضغط حفظ', scan:'وجه الكاميرا هنا لحفظ الرقم', other:'EN' },
-  en: { call:'Call', wa:'WhatsApp', mail:'Email', qr:'QR code', back:'Back', save:'Save contact', copied:'Link copied', site:'Website', li:'LinkedIn', hear:'Hear me', stop:'Stop', mute:'No Arabic voice on this device', none:'Not added yet', local:'Sharing works once the card is online', saved:'Open the file and tap save', scan:'Scan to save my contact', other:'ع' }
+  ar: { call:'اتصال', wa:'واتساب', mail:'إيميل', qr:'الكود', back:'رجوع', save:'احفظ جهة الاتصال', copied:'الرابط اتنسخ', site:'الموقع', li:'لينكد إن', none:'البيان ده لسه ما اتضافش', local:'المشاركة هتشتغل بعد رفع الكارت على رابط', saved:'افتح الملف واضغط حفظ', scan:'وجه الكاميرا هنا لحفظ الرقم', other:'EN' },
+  en: { call:'Call', wa:'WhatsApp', mail:'Email', qr:'QR code', back:'Back', save:'Save contact', copied:'Link copied', site:'Website', li:'LinkedIn', none:'Not added yet', local:'Sharing works once the card is online', saved:'Open the file and tap save', scan:'Scan to save my contact', other:'ع' }
 };
 let lang = 'ar', night = true, qrOn = false;
 const digits = s => s.replace(/\D/g, '');
 const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
 
-/* ---------- voice: the lab moves with it ---------- */
-const talk = { on: false, level: 0, el: null, an: null };
-const hush = () => { talk.on = false; if (talk.el) { talk.el.pause(); talk.el.currentTime = 0; } if (window.speechSynthesis) speechSynthesis.cancel(); paint(); };
-function hear() {
-  if (talk.on) return hush();
-  if (qrOn) qrOn = false;
-  const fail = () => { hush(); toast(T[lang].mute); };
-  if (CARD.audio) {
-    if (!talk.el) {
-      talk.el = new Audio(CARD.audio); talk.el.onended = hush;
-      if (location.protocol !== 'file:') try { const a = new (window.AudioContext || window.webkitAudioContext)(); talk.an = a.createAnalyser(); talk.an.fftSize = 256; a.createMediaElementSource(talk.el).connect(talk.an); talk.an.connect(a.destination); talk.ctx = a; } catch (e) { talk.an = null; }
-    }
-    if (talk.ctx) talk.ctx.resume();
-    talk.el.play().catch(fail);
-  } else {
-    if (!window.speechSynthesis) return fail();
-    const vs = speechSynthesis.getVoices(), ar = vs.filter(v => /^ar/i.test(v.lang)), v = ar.find(v => /hoda|laila|mariam|salma|zariyah|amina|female/i.test(v.name)) || ar[0];
-    if (vs.length && !v) return fail();
-    const u = new SpeechSynthesisUtterance(CARD.hello); u.lang = 'ar-SA'; if (v) u.voice = v; u.rate = .95; u.onend = hush; u.onerror = e => { if (talk.on && !/cancel|interrupt/.test(e.error)) fail(); };
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  }
-  talk.on = true; paint();
-}
-if (window.speechSynthesis) speechSynthesis.getVoices();
-
 /* ---------- panel ---------- */
 const I = {
   site:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c5 5.500 5 13.500 0 19M12 2.5c-5 5.500-5 13.500 0 19"/>',
   li:'<rect x="3" y="3" width="18" height="18" rx="3.500"/><path d="M7.500 10.500V17M7.500 7.300v.01M11.500 17v-6.500M11.500 13.500c0-3.800 5-3.800 5 0V17"/>',
-  hear:'<path d="M11 5 6.500 9H3v6h3.500L11 19zM15 9a4.500 4.500 0 0 1 0 6M18 6a9 9 0 0 1 0 12"/>',
   call:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2z"/>',
   wa:'<path d="M3 21l1.7-5A9 9 0 1 1 8 19.400z"/><path d="M9 9c0 3.500 2.500 6 6 6l1-2-2-1-1 .8c-.9-.4-1.400-.9-1.800-1.800L12 10l-1-2z"/>',
   mail:'<rect x="2" y="4" width="20" height="16" rx="2.500"/><path d="m3 7 9 6 9-6"/>',
@@ -151,18 +123,18 @@ function paint() {
     ['call', CARD.phone && 'tel:+' + digits(CARD.phone), CARD.phone],
     ['mail', CARD.email && 'mailto:' + CARD.email, CARD.email],
     ['wa', wa && 'https://wa.me/' + digits(wa), ''],
-    ['li', CARD.linkedin, ''], ['site', CARD.site, ''], ['qr'], ['hear']
+    ['li', CARD.linkedin, ''], ['site', CARD.site, ''], ['qr']
   ].filter(r => r.length === 1 || r[1]).map(([k, href, val]) => {
     const e = document.createElement(href ? 'a' : 'button');
     e.innerHTML = svg(k) + '<span></span><bdi dir="ltr"></bdi>';
-    e.children[1].textContent = k === 'qr' && qrOn ? t.back : k === 'hear' && talk.on ? t.stop : t[k];
+    e.children[1].textContent = k === 'qr' && qrOn ? t.back : t[k];
     e.children[2].textContent = val || '';
     if (href) { e.href = href; if (/wa|li|site/.test(k)) { e.target = '_blank'; e.rel = 'noopener'; } }
-    else e.onclick = k === 'qr' ? () => { qrOn = !qrOn; paint(); } : k === 'hear' ? hear : () => toast(t.none);
+    else e.onclick = k === 'qr' ? () => { qrOn = !qrOn; paint(); } : () => toast(t.none);
     e.className = k;
     return e;
   }));
-  $('links').classList.toggle('six', $('links').children.length === 6);
+  $('links').classList.toggle('six', $('links').children.length % 3 === 0);
   root.classList.toggle('night', night);
   $('sun').innerHTML = svg(night ? 'sun' : 'moon');
   document.querySelector('[name=theme-color]').content = night ? '#101a47' : '#8fd3ef';
@@ -391,12 +363,7 @@ async function start() {
       else { flip = Math.max(0, flip - dt * 1.500); if (!flip) rise = Math.min(2.6, rise + dt); }
       n += ((night ? 1 : 0) - n) * Math.min(1, dt * 3);
     }
-    let lv = 0;
-    if (talk.on) { if (talk.an) { const b = new Uint8Array(64); talk.an.getByteFrequencyData(b); lv = b.reduce((a, c) => a + c, 0) / 64 / 110; } if (!lv) lv = .35 + .35 * Math.abs(Math.sin(now / 130) * Math.sin(now / 310)); }
-    talk.level += (Math.min(1, lv) - talk.level) * Math.min(1, dt * 14);
-    const hop = i => 1 + talk.level * .34 * Math.sin(now / 95 + i * 1.900);
-    medal.rotation.x = .42 * sm(Math.max(0, Math.min(1, (rise - 1) / .8))); pm.emissiveIntensity = .4 * n;
-    all.forEach((g, i) => { const v = ob((rise - .2 - i * .09) / .8); g.scale.set(Math.min(1, v), v * (still ? 1 : hop(i)), Math.min(1, v)); g.visible = v > .01; });
+    all.forEach((g, i) => { const v = ob((rise - .2 - i * .09) / .8); g.scale.set(Math.min(1, v), v, Math.min(1, v)); g.visible = v > .01; });
     alive(still ? 5200 : now);
 
     const f = sm(flip); card.rotation.z = Math.PI * f; card.position.y = Math.sin(Math.PI * f) * 3.400;
