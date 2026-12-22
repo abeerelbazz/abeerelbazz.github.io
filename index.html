@@ -57,7 +57,7 @@ h1{margin:0;font-size:46px;line-height:1.2;font-weight:700}
 </style>
 </head>
 <body>
-<canvas id="c" tabindex="0" role="img" aria-label="كارت شخصي مجسم تتفتح منه وردة ساقها شريط DNA داخل قبة زجاجية وحولها فراشات"></canvas>
+<canvas id="c" tabindex="0" role="img" aria-label="كارت شخصي مجسم تطلع منه حديقة علوم: قصر زجاجي بداخله وردة ساقها شريط DNA ونافورة وفراشات"></canvas>
 
 <div id="flat"><div><div class="id"><img id="pic" alt=""><b></b><span></span><img id="mark" alt="Al Forsan"></div><div id="code"></div></div></div>
 
@@ -206,6 +206,13 @@ async function start() {
     x.fillStyle = '#fffaf4'; x.fillRect(0, 0, 1200, 1720);
     const wash = (cx, cy, r, c) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(255,250,244,0)'); x.fillStyle = g; x.fillRect(0, 0, 1200, 1720); };
     wash(150, 180, 620, 'rgba(246,196,200,.75)'); wash(1080, 760, 640, 'rgba(236,205,232,.65)'); wash(120, 1660, 560, 'rgba(250,216,196,.7)'); wash(1120, 1640, 420, 'rgba(246,196,200,.5)');
+    /* garden plan: 200 px to a unit */
+    { const soft = (l, t, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(l, t, w, h, r) : x.rect(l, t, w, h); }; x.save(); soft(78, 78, 1044, 928, 34); x.clip();
+      x.fillStyle = '#a9cb9c'; x.fillRect(0, 0, 1200, 1100); for (let i = 0; i < 2600; i++) { x.fillStyle = ['#9cc290', '#b7d6a9', '#a2c896', '#c1dcb2'][i % 4]; x.fillRect(rnd() * 1200, rnd() * 1020, 5, 11); }
+      const way = f => { x.fillStyle = x.strokeStyle = '#fbeadd'; f(0); x.strokeStyle = '#e3bfa2'; x.lineWidth = 5; }, disc = (cx, cy, r) => { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); };
+      way(() => { disc(600, 400, 342); disc(600, 850, 156); x.fillRect(536, 400, 128, 620); x.fillRect(240, 846, 720, 62); disc(250, 877, 84); disc(950, 877, 84); disc(180, 240, 142); disc(1020, 240, 142); });
+      x.strokeStyle = '#eccdb4'; x.lineWidth = 3; for (const r of [120, 142]) { x.beginPath(); x.arc(600, 850, r, 0, 7); x.stroke(); } for (const r of [318, 334]) { x.beginPath(); x.arc(600, 400, r, 0, 7); x.stroke(); }
+      x.restore(); x.strokeStyle = '#c99a6b'; x.lineWidth = 5; soft(78, 78, 1044, 928, 34); x.stroke(); }
     const rect = (i, r) => { x.beginPath(); x.roundRect ? x.roundRect(i, i, 1200 - 2 * i, 1720 - 2 * i, r) : x.rect(i, i, 1200 - 2 * i, 1720 - 2 * i); x.stroke(); };
     x.strokeStyle = '#c99a6b'; x.lineWidth = 6; rect(38, 56); x.lineWidth = 2; rect(56, 42);
     /* a gold sprig on each side of the title */
@@ -240,12 +247,12 @@ async function start() {
   /* thin glass: clear in the middle, bright on the edges */
   const glass = new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(0xffffff) }, k: { value: .8 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: 'varying vec3 a,b;void main(){vec4 m=modelViewMatrix*vec4(position,1.);a=normalize(normalMatrix*normal);b=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
-    fragmentShader: 'uniform vec3 c;uniform float k;varying vec3 a,b;void main(){vec3 n=normalize(a);float f=1.-abs(dot(n,normalize(b)));float s=pow(max(0.,dot(abs(n),normalize(vec3(.62,.3,.72)))),60.);gl_FragColor=vec4(c,(.035+pow(f,2.6)*.75+s*.28)*k);}' });
+    fragmentShader: 'uniform vec3 c;uniform float k;varying vec3 a,b;void main(){vec3 n=normalize(a);float f=1.-abs(dot(n,normalize(b)));float s=pow(max(0.,dot(abs(n),normalize(vec3(.62,.3,.72)))),60.);gl_FragColor=vec4(c,(.085+pow(f,2.4)*.8+s*.42)*k);}' });
   const clear = o => { o.castShadow = o.receiveShadow = false; o.renderOrder = 5; return o; };
 
   /* one petal: narrow at the base, round at the tip, slightly cupped */
-  const petalGeo = (len, wid, cup, curl, c1, c2) => {
-    const U = 10, W2 = 12, p = [], col = [], ix = [], a = new THREE.Color(c1), b = new THREE.Color(c2), c = new THREE.Color();
+  const petalGeo = (len, wid, cup, curl, c1, c2, U = 10, W2 = 12) => {
+    const p = [], col = [], ix = [], a = new THREE.Color(c1), b = new THREE.Color(c2), c = new THREE.Color();
     for (let j = 0; j <= W2; j++) for (let i = 0; i <= U; i++) { const v = j / W2, u = i / U * 2 - 1, h = wid * Math.pow(Math.sin(Math.PI * (.07 + v * .8)), .8), tip = v * v * v; p.push(u * h, len * (v - .05 * u * u * tip * 2), Math.sin(Math.PI * v * .9) * len * .16 - cup * u * u * h + curl * tip * v + Math.sin(u * 7) * .012 * tip); c.copy(a).lerp(b, Math.min(1, v * 1.05)); col.push(c.r, c.g, c.b); }
     for (let j = 0; j < W2; j++) for (let i = 0; i < U; i++) { const k = j * (U + 1) + i; ix.push(k, k + 1, k + U + 1, k + 1, k + U + 2, k + U + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
@@ -255,7 +262,7 @@ async function start() {
 
   let rose, dna = new THREE.Group(), blush; const head = new THREE.Group(), orbits = [], drift = [];
   const petalSmall = petalGeo(.2, .085, .5, .03, 0xe86f90, 0xffd3da);
-  site(0, -1.72, g => {
+  site(0, -2.3, g => {
     lathe(g, ivory, [[0, .22], [1.36, .22], [1.44, .19], [1.5, .1], [1.5, .03], [1.46, 0]]); for (const [y, r] of [[.2, 1.425], [.06, 1.505]]) { const t = mesh(new THREE.TorusGeometry(r, .022, 10, 90), gold, 0, y, 0, g); t.rotation.x = Math.PI / 2; }
     const soil = ball(g, lum({ color: 0x9cbf98, roughness: .95 }, .12), 1, 0, .2, 0); soil.scale.set(.78, .13, .78);
     /* stem */
@@ -275,19 +282,86 @@ async function start() {
     /* falling petals */
     for (let i = 0; i < 9; i++) { const m = mesh(petalSmall, silk, 0, 0, 0, g); drift.push({ m, t: i / 9, a: i * 2.4, r: .45 + rnd() * .5 }); }
     for (let i = 0; i < 6; i++) { const m = mesh(petalSmall, silk, Math.cos(i * 2.2) * (.85 + rnd() * .3), .25, Math.sin(i * 2.2) * (.85 + rnd() * .3), g); m.rotation.set(-1.5, 0, i * 1.7); }
-    const pr = [[1.3, .22]]; for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI / 2; pr.push([Math.max(.001, 1.3 * Math.cos(a)), 2.75 + 1.3 * Math.sin(a)]); } clear(lathe(g, glass, pr));
-    ball(g, gold, .1, 0, 4.16, 0); cyl(g, gold, .05, .09, .06, 0, 4.06, 0);
+    palace(g, 1.32, 2.3, 1.5, 12, .02);
   });
+
+  function palace(g, r, h, dh, ribs, t) {
+    const line = [[r, .2], [r, h * .5], [r, h]]; for (let i = 1; i <= 14; i++) { const a = i / 14 * Math.PI / 2; line.push([Math.max(.001, r * Math.pow(Math.cos(a), .92) * (1 + .07 * Math.sin(2 * a))), h + dh * Math.sin(a)]); }
+    clear(lathe(g, glass, line)); const one = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line.map(p => V(p[0] * 1.004, p[1], 0)), false, 'centripetal'), 44, t, 6), ch = r * Math.sin(Math.PI / ribs), arc = new THREE.TorusGeometry(ch, t * .62, 5, 16, Math.PI);
+    for (let i = 0; i < ribs; i++) { const a = i / ribs * 6.2832; mesh(one, gold, 0, 0, 0, g).rotation.y = a; const b = a + Math.PI / ribs, q = r * Math.cos(Math.PI / ribs), o = mesh(arc, gold, Math.cos(b) * q, h - ch, -Math.sin(b) * q, g); o.rotation.y = b + Math.PI / 2; o.castShadow = false; }
+    for (const [y, k] of [[.21, 1], [h * .32, 1], [h, 1.004], [h + dh * .62, .87]]) { const o = mesh(new THREE.TorusGeometry(r * k, t * 1.1, 6, 72), gold, 0, y, 0, g); o.rotation.x = Math.PI / 2; }
+    const s = r / 1.32, y = h + dh; cyl(g, gold, .13 * s, .2 * s, .1 * s, 0, y + .02, 0); ball(g, pearl, .11 * s, 0, y + .16 * s, 0); mesh(new THREE.ConeGeometry(.045 * s, .3 * s, 14), gold, 0, y + .39 * s, 0, g);
+  }
 
   /* two little flask vases */
   const buds = [];
   const vase = (x, z, liquid, c1, c2, turn) => site(x, z, g => {
-    g.rotation.y = turn; const g1 = new THREE.Group(); g1.scale.setScalar(1.22); g.add(g1); g = g1; lathe(g, lum({ color: liquid, transparent: true, opacity: .8, roughness: .2 }, .4), [[0, .03], [.27, .03], [.3, .08], [.2, .32], [0, .32]]); clear(lathe(g, glass, [[0, 0], [.3, 0], [.34, .06], [.1, .6], [.1, .82], [.14, .86]]));
+    g.rotation.y = turn; const g1 = new THREE.Group(); g1.scale.setScalar(.9); g1.position.y = .14; g.add(g1); g = g1; lathe(g, lum({ color: liquid, transparent: true, opacity: .8, roughness: .2 }, .4), [[0, .03], [.27, .03], [.3, .08], [.2, .32], [0, .32]]); clear(lathe(g, glass, [[0, 0], [.3, 0], [.34, .06], [.1, .6], [.1, .82], [.14, .86]]));
     const ring = mesh(new THREE.TorusGeometry(.115, .016, 8, 30), gold, 0, .7, 0, g); ring.rotation.x = Math.PI / 2;
     [[-.2, 1.24, .05], [.18, 1.12, .12], [.02, 1.46, -.08]].forEach(([a, y, b], i) => { tube(g, leafM2, [V(0, .1, 0), V(a * .15, .75, b * .2), V(a, y, b)], .013, 16); const h = new THREE.Group(); h.position.set(a, y, b); h.rotation.set(.5, i, -a * 1.5); g.add(h); const w = flower(h, [[5, .2, .1, .75, c1, c2], [6, .24, .11, 1.25, c1, c2]], .92); buds.push(w); ball(h, gold, .035, 0, .06, 0); });
   });
   const leafM2 = lum({ color: 0x7fae84, roughness: .6 }, .2);
-  vase(-2.1, -.35, 0xf3a3b5, 0xc79be0, 0xf0defa, .3); vase(2.12, -.5, 0xc9a6ea, 0xf2a38c, 0xffe6d6, -.4);
+  /* side pavilions keep the flask vases */
+  for (const x of [-2.1, 2.1]) site(x, -3.1, g => { lathe(g, ivory, [[0, .14], [.6, .14], [.66, .11], [.68, 0]]); const t = mesh(new THREE.TorusGeometry(.64, .016, 8, 60), gold, 0, .13, 0, g); t.rotation.x = Math.PI / 2; palace(g, .57, 1.3, .72, 8, .014); });
+  vase(-2.1, -3.1, 0xf3a3b5, 0xc79be0, 0xf0defa, .3); vase(2.1, -3.1, 0xc9a6ea, 0xf2a38c, 0xffe6d6, -.4);
+
+  /* small roses, drawn in one go */
+  const rosette = (() => { const P = [], K = [], I = [], m = new THREE.Matrix4(), e = new THREE.Euler(), v = new THREE.Vector3(); [[5, .5, .26, .5], [6, .62, .33, 1.15]].forEach(([k, l, w, o], i) => { const g = petalGeo(l, w, .5, .08, i ? 0xe9b4bd : 0xc98a96, 0xffffff, 3, 3); for (let j = 0; j < k; j++) { e.set(o, (j + i * .5) / k * 6.2832, 0, 'YXZ'); m.makeRotationFromEuler(e); const b = P.length / 3, p = g.attributes.position; for (let q = 0; q < p.count; q++) { v.fromBufferAttribute(p, q).applyMatrix4(m); P.push(v.x, v.y, v.z); K.push(...g.attributes.color.array.slice(q * 3, q * 3 + 3)); } for (const q of g.index.array) I.push(q + b); } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals(); return g; })();
+  const satin = lum({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide, roughness: .6, emissive: new THREE.Color(0xff7aa6) }, .1), leafy = lum({ color: 0x5f9a68, roughness: .8 }, .2), tint = { pink: [0xf58aa8, 0xffb3c4, 0xe8638c], peach: [0xffbf9e, 0xffd9bd, 0xf79f86], lilac: [0xc7a0ee, 0xe0c8fa, 0xa87fdc], mix: [0xf58aa8, 0xffd9bd, 0xc7a0ee, 0xfff0ea, 0xe8638c] };
+  const bunch = (g, list) => { const o = new THREE.InstancedMesh(rosette, satin, list.length), d = new THREE.Object3D(), up = V(0, 1, 0); list.forEach(([p, nrm, s, c], i) => { d.position.copy(p); d.quaternion.setFromUnitVectors(up, nrm.clone().normalize()); d.rotateY(i * 2.4); d.scale.setScalar(s); d.updateMatrix(); o.setMatrixAt(i, d.matrix); o.setColorAt(i, new THREE.Color(c)); }); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; g.add(o); return o; };
+
+  /* blossom trees with DNA trunks */
+  const crowns = [];
+  const tree = (x, z, c, s) => site(x, z, g0 => {
+    const g = new THREE.Group(); g.scale.setScalar(s); g0.add(g); cyl(g, ivory, .27, .22, .2, 0, .1, 0, 28); const rg = mesh(new THREE.TorusGeometry(.268, .016, 6, 40), gold, 0, .2, 0, g); rg.rotation.x = Math.PI / 2;
+    const N = 11, H2 = 1.05, R2 = .1; for (let i = 0; i < N; i++) { const r = cyl(g, i % 2 ? pearl : pinkBar, .014, .014, R2 * 2, 0, .2 + i / (N - 1) * H2, 0, 6); r.rotation.set(0, i * .62, Math.PI / 2, 'YXZ'); }
+    for (const q of [0, Math.PI]) { const p = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * (N - 1) * .62 + q; p.push(V(Math.cos(a) * R2, .2 + i / 40 * H2, -Math.sin(a) * R2)); } tube(g, q ? bark : gold, p, .028, 60); }
+    const top = new THREE.Group(); top.position.y = 1.62; g.add(top); ball(top, leafy, .43, 0, 0, 0); const list = []; for (let i = 0; i < 66; i++) { const y = 1 - (i + .5) / 66 * 1.9, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996, d = V(Math.cos(a) * r, y, Math.sin(a) * r); list.push([d.clone().multiplyScalar(.42 + (i % 3) * .035), d, .2 + (i % 4) * .025, c[i % c.length]]); } bunch(top, list); crowns.push(top);
+  });
+  const pinkBar = lum({ color: 0xf08aa6, roughness: .4 }, .3), bark = lum({ color: 0x86b58a, roughness: .5 }, .25);
+  tree(-2.28, -1.4, tint.pink, 1); tree(2.28, -1.4, tint.lilac, 1);
+
+  /* rose arch at the palace door */
+  site(0, -.72, g => { const list = []; for (let i = 0; i <= 34; i++) { const t = i / 34, a = Math.PI * Math.max(0, Math.min(1, (t - .28) / .44)), y = t < .28 ? t / .28 * .8 : t > .72 ? (1 - t) / .28 * .8 : .8 + Math.sin(a) * .46, X = -Math.cos(a) * .46; for (const q of [0, 1]) list.push([V(X + Math.sin(i * 7 + q) * .03, y, (q ? .07 : -.05)), V(-Math.cos(a) * .8, Math.sin(a) + .15, q ? 1 : -.4), .15 + (i * 7 % 5) * .014, tint.mix[(i * 3 + q) % 5]]); } bunch(g, list);
+    const p = [V(-.44, 0, 0), V(-.44, .8, 0)]; for (let i = 1; i < 10; i++) p.push(V(-Math.cos(i / 10 * Math.PI) * .44, .8 + Math.sin(i / 10 * Math.PI) * .44, 0)); p.push(V(.44, .8, 0), V(.44, 0, 0)); tube(g, leafy, p, .035, 60); });
+
+  /* fountain */
+  const WN = 130, wp = new Float32Array(WN * 3), wgeo = new THREE.BufferGeometry(); wgeo.setAttribute('position', new THREE.BufferAttribute(wp, 3)); let gush = 0;
+  const wmat = new THREE.PointsMaterial({ map: halo, color: 0xd8f1ff, size: .1, transparent: true, opacity: .9, depthWrite: false });
+  site(0, -.05, g => {
+    lathe(g, ivory, [[0, 0], [.52, 0], [.56, .05], [.54, .2], [.47, .21], [.45, .1], [0, .1]]); lathe(g, ivory, [[0, .1], [.1, .1], [.055, .2], [.06, .4], [.24, .5], [.25, .53], [.2, .52], [0, .48]]); lathe(g, ivory, [[.05, .48], [.035, .66], [.09, .71], [0, .72]]);
+    const water = lum({ color: 0x9fdcf2, roughness: .12 }, .45); cyl(g, water, .465, .465, .02, 0, .165, 0); cyl(g, water, .2, .2, .012, 0, .515, 0); const t = mesh(new THREE.TorusGeometry(.505, .016, 8, 60), gold, 0, .207, 0, g); t.rotation.x = Math.PI / 2;
+    const w = new THREE.Points(wgeo, wmat); w.frustumCulled = false; g.add(w);
+  });
+
+  /* flask lanterns */
+  const lamps = [], lampAt = (x, z, c) => site(x, z, g => { cyl(g, gold, .06, .085, .05, 0, .025, 0, 20); cyl(g, gold, .018, .022, .62, 0, .34, 0, 10); cyl(g, gold, .085, .04, .04, 0, .66, 0, 20); lathe(g, lum({ color: c, roughness: .25 }, 1), [[0, .68], [.1, .68], [.125, .72], [.045, .9], [.045, .98], [0, .98]]); cyl(g, gold, .056, .056, .03, 0, .99, 0, 16); const m = new THREE.SpriteMaterial({ map: halo, color: c, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), o = new THREE.Sprite(m); o.position.y = .8; o.scale.setScalar(.95); g.add(o); lamps.push(m); });
+  lampAt(-.92, .42, 0xffc27a); lampAt(.92, .42, 0xffc27a); lampAt(-1.42, -.62, 0xff9db8); lampAt(1.42, -.62, 0xc9a0ff);
+
+  /* telescope, books and an apple for the teacher */
+  site(1.75, .08, g => { for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5, l = mesh(new THREE.CylinderGeometry(.016, .02, .62, 8), gold, Math.cos(a) * .12, .29, Math.sin(a) * .12, g); l.rotation.set(Math.sin(a) * -.42, 0, Math.cos(a) * .42); } const t = new THREE.Group(); t.position.y = .62; t.rotation.set(0, .7, -.62, 'YXZ'); g.add(t); const c = (m, a, b, h, y) => cyl(t, m, a, b, h, 0, y, 0, 24); c(ivory, .085, .075, .5, .1); c(gold, .098, .098, .05, .34); c(gold, .086, .086, .035, .06); c(ivory, .055, .055, .16, -.2); c(gold, .065, .06, .04, -.29); });
+  site(-1.75, .1, g => { [[.56, .11, .4, 0x9c2f5a, .1], [.5, .1, .36, 0xb99adf, -.18], [.44, .09, .33, 0x8fbf9a, .25]].reduce((y, [w, h, d, c, r]) => { const o = new THREE.Group(); o.position.y = y + h / 2; o.rotation.y = r; g.add(o); mesh(new THREE.BoxGeometry(w, h * .74, d), ivory, .012, 0, .008, o); const m = lum({ color: c, roughness: .55 }, .25); for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(w + .03, h * .14, d + .03), m, 0, s * h * .43, 0, o); mesh(new THREE.BoxGeometry(.02, h, d + .03), m, -w / 2 - .012, 0, 0, o); return y + h; }, 0); const a = ball(g, lum({ color: 0xd6284a, roughness: .3 }, .3), .11, .02, .4, 0); a.scale.y = .92; cyl(g, bark, .008, .01, .08, .02, .53, 0, 6); const l = mesh(petalSmall, leafM, .03, .53, 0, g); l.scale.setScalar(.6); l.rotation.set(1, 1.2, 0); });
+
+  /* flower beds along the edges */
+  site(0, 0, g => { const list = [], bed = (x, z, i) => list.push([V(x, .1 + (i * 5 % 3) * .025, z), V(Math.sin(i * 3) * .4, 1, .35), .17 + (i * 7 % 4) * .016, tint.mix[(i * 7) % 5]]); let i = 0;
+    for (const s of [-1, 1]) { const h = mesh(new THREE.BoxGeometry(1.95, .1, .16), leafy, s * 1.62, .05, .6, g); h.receiveShadow = true; for (let x = .74; x < 2.6; x += .15) bed(s * x, .6 + Math.sin(i) * .03, i++); mesh(new THREE.BoxGeometry(.16, .1, 1.5), leafy, s * 2.62, .05, -.22, g); for (let z = -.92; z < .5; z += .15) bed(s * 2.62, z, i++); }
+    for (let k = 0; k < 26; k++) { const a = k / 26 * 6.2832 + .1; if (Math.sin(a) > .8) continue; const X = Math.cos(a) * 1.68, Z = -2.3 + Math.sin(a) * 1.68; list.push([V(X, .09, Z), V(Math.cos(a) * .5, 1, .3), .16, tint.pink[k % 3]]); } bunch(g, list); });
+
+  /* fairy lights */
+  const fp = []; for (const s of [-1, 1]) for (const [a, b, k, d] of [[V(s * .92, 3.2, -2.3), V(s * 2.1, 2.45, -3.1), 13, .3], [V(s * 1.2, 2.62, -1.9), V(s * 2.28, 1.95, -1.4), 13, .34]]) for (let i = 0; i <= k; i++) { const t = i / k, p = a.clone().lerp(b, t); fp.push(p.x, p.y - Math.sin(t * Math.PI) * d, p.z); }
+  const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); const fm = new THREE.PointsMaterial({ map: halo, color: 0xffd08a, size: .2, transparent: true, opacity: 0, depthWrite: false }); const fairy = new THREE.Points(fg, fm); city.add(fairy);
+
+  /* white doves */
+  const doves = [], ws = new THREE.Shape(); ws.moveTo(0, .1); ws.quadraticCurveTo(.3, .2, .62, -.02); ws.quadraticCurveTo(.3, -.02, 0, -.12); const wgd = new THREE.ShapeGeometry(ws, 8); wgd.rotateX(Math.PI / 2);
+  const down = lum({ color: 0xffffff, side: THREE.DoubleSide, roughness: .7 }, .4); for (let i = 0; i < 3; i++) { const o = new THREE.Group(), b = ball(o, down, 1, 0, 0, 0); b.scale.set(.065, .06, .19); ball(o, down, .06, 0, .035, .18); const bk = mesh(new THREE.ConeGeometry(.018, .06, 8), gold, 0, .03, .255, o); bk.rotation.x = Math.PI / 2; const tl = mesh(wgd, down, 0, 0, -.14, o); tl.rotation.y = 1.571; tl.scale.setScalar(.38); const L = new THREE.Group(), Q = new THREE.Group(); mesh(wgd, down, .03, .02, .02, L); mesh(wgd, down, .03, .02, .02, Q); Q.scale.x = -1; o.add(L, Q); city.add(o); doves.push({ o, L, Q, a: i * .42 + 1 }); }
+
+  const grove = dt => {
+    gush *= 1 - Math.min(1, dt * .8); crowns.forEach((c, i) => { c.rotation.z = Math.sin(clk * .8 + i * 2) * .025; c.rotation.y = Math.sin(clk * .3 + i) * .08; });
+    for (let i = 0; i < WN; i++) { const jet = i % 5 === 0, t = (i * .618 + clk * (jet ? .75 : .95)) % 1, a = i * 2.39996; let r, y; if (jet) { r = t * .16; y = .72 + (1.5 + gush * 2.4) * t - (1.75 + gush * 2.4) * t * t; } else { r = .2 + t * .2; y = .54 + .22 * t - .6 * t * t; } wp[i * 3] = Math.cos(a) * r; wp[i * 3 + 1] = y; wp[i * 3 + 2] = Math.sin(a) * r; } wgeo.attributes.position.needsUpdate = true;
+    const up = Math.max(.001, Math.min(1, (rise - 1.2) / .9)); lamps.forEach((m, i) => m.opacity = n * (.4 + Math.sin(clk * 2 + i * 1.7) * .08)); fm.opacity = up * (.35 + .65 * n) * (1 - look); fm.color = C(0xe0a050, 0xffd49a, n); fairy.visible = up > .5;
+    doves.forEach((d, i) => { const a = d.a + flyT * .3, r = 2.35 + i * .16; d.o.position.set(Math.cos(a) * r, 3.75 + Math.sin(a * 2 + i) * .3 + i * .16, -1.7 + Math.sin(a) * r * .8); d.o.rotation.set(0, Math.atan2(-Math.sin(a), Math.cos(a) * .8), .18, 'YXZ'); const w = Math.sin(clk * 7 + i * 2) * .65 + .15; d.L.rotation.z = w; d.Q.rotation.z = -w; d.o.scale.setScalar(.8 * up); d.o.visible = up > .01; });
+  };
+
 
   /* butterflies */
   const flies = [], wing = (a, b, c) => paintTex(256, 256, x => {
@@ -295,7 +369,7 @@ async function start() {
     x.fillStyle = g; x.fill(p); x.save(); x.clip(p); x.strokeStyle = 'rgba(92,35,72,.4)'; x.lineWidth = 3; for (const [q, r] of [[250, 20], [262, 70], [220, 120], [170, 150], [205, 200], [150, 250], [80, 256]]) { x.beginPath(); x.moveTo(6, 150); x.quadraticCurveTo(q * .5, r * .55 + 60, q, r); x.stroke(); } x.lineWidth = 26; x.strokeStyle = c; x.stroke(p); x.fillStyle = '#fff8ee'; for (const [q, r] of [[222, 38], [238, 66], [232, 96], [178, 214], [156, 234]]) { x.beginPath(); x.arc(q, r, 5, 0, 7); x.fill(); } x.restore();
   });
   const wg = new THREE.PlaneGeometry(1, 1); wg.translate(.5, 0, 0); wg.rotateX(Math.PI / 2);
-  [['#fff0e6', '#f7a8b8', '#b8476f', .5, .34, 0, 2.35, 1.95], ['#f6ecff', '#c4a0ea', '#6d4aa8', .44, -.27, 2.2, 1.55, 2.15], ['#fffbe8', '#f6cf8e', '#c98a4a', .38, .42, 4.1, 3.05, 1.7], ['#fff', '#f9c9d6', '#c98aa8', .34, -.36, 5.4, 1.15, 2.3]].forEach(([a, b, c, s, sp, ph0, y, r]) => {
+  [['#fff0e6', '#f7a8b8', '#b8476f', .5, .34, 0, 2.35, 1.95], ['#f6ecff', '#c4a0ea', '#6d4aa8', .44, -.27, 2.2, 1.55, 2.15], ['#fffbe8', '#f6cf8e', '#c98a4a', .38, .42, 4.1, 3.05, 1.7], ['#fff', '#f9c9d6', '#c98aa8', .34, -.36, 5.4, 1.15, 2.3], ['#eafff6', '#9fd8c4', '#4a9a86', .34, .31, 1.2, 1.9, 2.3], ['#fff0e6', '#f58aa8', '#8f1748', .36, -.3, 3.3, 2.7, 2.1], ['#fffbe8', '#ffe1a8', '#d9a04a', .3, .45, .5, .95, 2.4]].forEach(([a, b, c, s, sp, ph0, y, r]) => {
     const t = wing(a, b, c), m = lum({ map: t, emissiveMap: t, emissive: new THREE.Color(0xffffff), side: THREE.DoubleSide, alphaTest: .4, roughness: .7 }, .55), o = new THREE.Group(), L = new THREE.Group(), Q = new THREE.Group(); mesh(wg, m, .012, 0, 0, L); mesh(wg, m, .012, 0, 0, Q); Q.scale.x = -1; const bd = mesh(new THREE.SphereGeometry(1, 10, 8), std({ color: 0x5c2348 }), 0, 0, .06, o); bd.scale.set(.028, .028, .3); o.add(L, Q); o.scale.setScalar(s); city.add(o); flies.push({ o, L, Q, s, sp, a: ph0, y, r });
   });
 
@@ -305,17 +379,17 @@ async function start() {
 
   let clk = 5.2, wave = 9, rush = 0; const ease = t => 1 - (1 - Math.max(0, Math.min(1, t))) ** 3;
   const alive = dt => {
-    clk += dt; wave += dt; rush *= 1 - Math.min(1, dt * .7); flyT += dt * (1 + rush);
+    clk += dt; wave += dt; rush *= 1 - Math.min(1, dt * .7); flyT += dt * (1 + rush); grove(dt);
     const born = still ? 1 : ease((rise - .9) / 1.7), open = wave < .9 ? 1 - .88 * ease(wave / .9) : .12 + .88 * ease((wave - .9) / 2.6), b = Math.min(born, wave > 8 ? 1 : open);
     rose.bloom(b * (1 + Math.sin(clk * .9) * .02)); buds.forEach((w, i) => w.bloom(Math.min(1, born) * (.92 + .08 * Math.sin(clk + i)))); dna.rotation.y = clk * .35; head.rotation.y = clk * .1; head.rotation.z = Math.sin(clk * .7) * .035;
     orbits.forEach(([o, a], i) => { const q = a + clk * (.8 + i * .17); o.position.set(Math.cos(q) * 1.12, 0, Math.sin(q) * 1.12); });
     drift.forEach(d => { const t = (d.t + clk * .055) % 1, a = d.a + Math.sin(clk * .5 + d.a) * .5; d.m.position.set(Math.cos(a) * d.r, 2.45 - t * 2.19 , Math.sin(a) * d.r); d.m.rotation.set(clk * .8 + d.a, d.a, Math.sin(clk + d.a)); d.m.scale.setScalar(.8 * Math.min(1, t * 7, (1 - t) * 9)); });
     const grow = Math.max(.001, Math.min(1, (rise - 1.2) / .9));
-    flies.forEach((f, i) => { const at = t => { const a = f.a + t * f.sp; return V(Math.cos(a) * (f.r + .22 * Math.sin(t * .9 + i)), f.y + Math.sin(t * .75 + i * 2) * .38, -1.3 + Math.sin(a) * (f.r * .92)); }, p = at(flyT), q = at(flyT + .15); f.o.position.copy(p); const d = q.sub(p); f.o.rotation.set(-.35, Math.atan2(d.x, d.z), 0, 'YXZ'); const w = .35 + Math.sin(clk * (9 + i) + i) * .75; f.L.rotation.z = w; f.Q.rotation.z = -w; f.o.scale.setScalar(f.s * grow); f.o.visible = grow > .01; });
+    flies.forEach((f, i) => { const at = t => { const a = f.a + t * f.sp; return V(Math.cos(a) * (f.r + .28 + .2 * Math.sin(t * .9 + i)), f.y + Math.sin(t * .75 + i * 2) * .38, -1.95 + Math.sin(a) * (f.r + .15)); }, p = at(flyT), q = at(flyT + .15); f.o.position.copy(p); const d = q.sub(p); f.o.rotation.set(-.35, Math.atan2(d.x, d.z), 0, 'YXZ'); const w = .35 + Math.sin(clk * (9 + i) + i) * .75; f.L.rotation.z = w; f.Q.rotation.z = -w; f.o.scale.setScalar(f.s * grow); f.o.visible = grow > .01; });
     ds.forEach((d, i) => { const a = d[0] + clk * .05 * (i % 2 ? 1 : -1); dp[i * 3] = Math.cos(a) * d[1]; dp[i * 3 + 1] = (d[2] + clk * d[3]) % 5.5 - .2; dp[i * 3 + 2] = Math.sin(a) * d[1] * 1.1; }); dg.attributes.position.needsUpdate = true;
     dm.blending = n > .5 ? THREE.AdditiveBlending : THREE.NormalBlending; dm.color = C(0xd79a55, 0xffd9a0, n); dm.opacity = (.55 + .3 * n) * (1 - look); blush.material.opacity = n * .3; glass.uniforms.k.value = .9 - .15 * n;
   }; let flyT = 3;
-  const tap = () => { if (qrOn || rise < 2.4 || wave < 3) return; wave = 0; rush = 3.5; };
+  const tap = () => { if (qrOn || rise < 2.4 || wave < 3) return; wave = 0; rush = 3.5; gush = 1; };
 
   /* photo medallion, stands up from the card */
   const pic = new Image(); pic.src = PHOTO; await pic.decode();
