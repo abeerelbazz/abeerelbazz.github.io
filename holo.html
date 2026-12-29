@@ -385,11 +385,11 @@ async function start() {
   const cut = document.createElement('canvas'); cut.width = cut.height = 480;
   { const N = 480, x = cut.getContext('2d'); x.drawImage(pic, 0, 0, N, N); const d = x.getImageData(0, 0, N, N), a = d.data, bg = new Uint8Array(N * N), st = [], L = new Float32Array(N * N);
     for (let i = 0; i < N * N; i++) L[i] = (a[i * 4] * .3 + a[i * 4 + 1] * .59 + a[i * 4 + 2] * .11) / 255;
-    const go = i => { if (!bg[i] && a[i * 4 + 2] - a[i * 4] > -14) { bg[i] = 1; st.push(i); } };
+    const go = i => { if (!bg[i] && a[i * 4 + 2] - a[i * 4] > -6 && a[i * 4] < 208) { bg[i] = 1; st.push(i); } };
     for (let i = 0; i < N; i++) { go(i); go(i * N); go(i * N + N - 1); }
     while (st.length) { const i = st.pop(), c = i % N; if (c) go(i - 1); if (c < N - 1) go(i + 1); if (i >= N) go(i - N); if (i < N * N - N) go(i + N); }
-    for (let y = 0; y < N; y++) for (let c = 0; c < N; c++) { const i = y * N + c; let m = 0, k = 0; for (let v = -2; v <= 2; v++) for (let h = -2; h <= 2; h++) { const Y = y + v, X = c + h; if (Y < 0 || X < 0 || X >= N || Y >= N) continue; k++; m += 1 - bg[Y * N + X]; }
-      m = Math.max(0, m / k * 2 - 1); const l = L[i], r = L[i + (c < N - 2 ? 2 : 0)], b = L[i + (y < N - 2 ? 2 * N : 0)];
+    for (let y = 0; y < N; y++) for (let c = 0; c < N; c++) { const i = y * N + c; let m = 0, k = 0; for (let v = -3; v <= 3; v++) for (let h = -3; h <= 3; h++) { const Y = y + v, X = c + h; if (Y < 0 || X < 0 || X >= N || Y >= N) continue; k++; m += 1 - bg[Y * N + X]; }
+      m = Math.max(0, Math.min(1, (m / k - .55) * 2.6)); const l = L[i], r = L[i + (c < N - 2 ? 2 : 0)], b = L[i + (y < N - 2 ? 2 * N : 0)];
       a[i * 4] = Math.min(1, l) * 255; a[i * 4 + 1] = Math.min(1, (Math.abs(l - r) + Math.abs(l - b)) * 2.6) * 255; a[i * 4 + 2] = m * 255; a[i * 4 + 3] = 255; }
     x.putImageData(d, 0, 0); }
   const cutTex = new THREE.CanvasTexture(cut); cutTex.anisotropy = 8; const picTex = new THREE.Texture(pic); picTex.anisotropy = 8; picTex.needsUpdate = true;
