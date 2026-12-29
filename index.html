@@ -310,10 +310,10 @@ async function start() {
   });
 
   /* Ge N I U S: five real elements */
-  [['Ge', 32, '#7a52d8'], ['N', 7, '#c763b4'], ['I', 53, '#c99a3a'], ['U', 92, '#4b3696'], ['S', 16, '#5f86d6']].forEach(([s, n, c], i) => site(-1.56 + i * .78, .1, g => {
+  [['Ge', 32, '#7a52d8'], ['N', 7, '#c763b4'], ['I', 53, '#c99a3a'], ['U', 92, '#4b3696'], ['S', 16, '#5f86d6']].forEach(([s, n, c], i) => site(-1.86 + i * .68, .1, g => {
     const tx = paintTex(256, 256, x => { x.fillStyle = c; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fff'; x.font = '700 46px "El Messiri",Tahoma,sans-serif'; x.fillText(n, 22, 56); x.textAlign = 'center'; x.font = '700 150px "El Messiri",Tahoma,sans-serif'; x.fillText(s, 128, 196); });
     const top = std({ map: tx, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: 0 }), side = std({ color: c }); top.userData.k = .55; neon.push(top);
-    mesh(new THREE.BoxGeometry(.66, .16, .66), [side, side, top, side, side, side], 0, .08, 0, g);
+    mesh(new THREE.BoxGeometry(.58, .16, .58), [side, side, top, side, side, side], 0, .08, 0, g);
   }));
 
   /* night sky */
@@ -355,7 +355,7 @@ async function start() {
       for (let i = 0; i < c; i++) { A.k.push(kd); A.w.push(lined); }
       src.computeBoundingSphere();
       if (src.boundingSphere.radius > .1 && src.index && !/Torus|Tube|Sphere/.test(src.type) && src.type !== 'BufferGeometry') { const e = new THREE.EdgesGeometry(src, 32).applyMatrix4(M).attributes.position; for (const v of e.array) L.p.push(v); for (let i = 0; i < e.count; i++) L.k.push(kd); }
-      if (Array.isArray(m.material)) { const t = new THREE.Mesh(new THREE.PlaneGeometry(.66, .66), new THREE.MeshBasicMaterial({ map: m.material[2].map, transparent: true, opacity: .95, depthWrite: false })); t.rotation.x = -Math.PI / 2; t.position.y = .168; t.renderOrder = 4; tiles.push(t); }
+      if (Array.isArray(m.material)) { const t = new THREE.Mesh(new THREE.PlaneGeometry(.58, .58), new THREE.MeshBasicMaterial({ map: m.material[2].map, transparent: true, opacity: .95, depthWrite: false })); t.rotation.x = -Math.PI / 2; t.position.y = .168; t.renderOrder = 4; tiles.push(t); }
       m.removeFromParent();
     }
     sets.forEach((A, s) => { if (!A.p.length) return; const G = new THREE.BufferGeometry(); at(G, 'position', A.p, 3); at(G, 'normal', A.n, 3); at(G, 'uv', A.u, 2); at(G, 'aK', A.k, 1); at(G, 'aW', A.w, 1);
@@ -393,9 +393,9 @@ async function start() {
       a[i * 4] = Math.min(1, l) * 255; a[i * 4 + 1] = Math.min(1, (Math.abs(l - r) + Math.abs(l - b)) * 2.6) * 255; a[i * 4 + 2] = m * 255; a[i * 4 + 3] = 255; }
     x.putImageData(d, 0, 0); }
   const cutTex = new THREE.CanvasTexture(cut); cutTex.anisotropy = 8; const picTex = new THREE.Texture(pic); picTex.anisotropy = 8; picTex.needsUpdate = true;
-  const spot = new THREE.Group(); spot.position.set(1.72, .02, 2.8); city.add(spot);
-  const ring = flat({ color: 0xffc247 }); for (const [r, w] of [[.6, .018], [.5, .009], [.38, .014]]) mesh(new THREE.TorusGeometry(r, w, 6, 64), ring, 0, .02, 0, spot).rotation.x = Math.PI / 2;
-  const cone = new THREE.Mesh(new THREE.CylinderGeometry(.74, .43, 1.1, 48, 1, true), beamMat); cone.position.y = .57; cone.renderOrder = 5; spot.add(cone);
+  const spot = new THREE.Group(); spot.position.set(1.83, .02, 2.8); city.add(spot);
+  const ring = flat({ color: 0xffc247 }); for (const [r, w] of [[.68, .02], [.56, .01], [.43, .015]]) mesh(new THREE.TorusGeometry(r, w, 6, 64), ring, 0, .02, 0, spot).rotation.x = Math.PI / 2;
+  const cone = new THREE.Mesh(new THREE.CylinderGeometry(.84, .46, 1.3, 48, 1, true), beamMat); cone.position.y = .67; cone.renderOrder = 5; spot.add(cone);
   const faceMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, uMap: { value: cutTex }, uPic: { value: picTex }, uUp: { value: 0 } },
     vertexShader: 'uniform float uT, uGl; varying vec2 vU; void main(){ vU = uv; vec3 p = position; p.x += uGl * (fract(sin(floor(uv.y * 14.) * 91.7 + floor(uT * 24.)) * 4375.5) - .5) * .8; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }',
     fragmentShader: `precision highp float; varying vec2 vU; uniform sampler2D uMap, uPic; uniform float uT, uUp, uPow; uniform vec3 uPal[4];
@@ -404,7 +404,7 @@ async function start() {
       vec3 c = mix(uPal[0] * .13, uPal[0], smoothstep(0., .72, l)); c = mix(c, mix(uPal[2], vec3(1.), .35), smoothstep(.42, .95, l) * .92);
       vec3 real = texture2D(uPic, vU).rgb; c = mix(c, real * 1.06 + uPal[0] * .02, .95); c += uPal[0] * s.g * .06 + uPal[0] * o * .9 + uPal[0] * band * .07 + uPal[2] * exp((vU.y - uUp) * 26.) * step(uUp, .999);
       gl_FragColor = vec4(c * scan * uPow, m * .96 * smoothstep(0., .14, vU.y) * smoothstep(0., .1, vU.x) * smoothstep(1., .9, vU.x)); }` });
-  const bust = new THREE.Mesh(new THREE.PlaneGeometry(1.64, 1.64).translate(0, .82, 0), faceMat); bust.position.y = .1; bust.rotation.order = 'YXZ'; bust.renderOrder = 7; spot.add(bust);
+  const bust = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 2.15).translate(0, 1.075, 0), faceMat); bust.position.y = .1; bust.rotation.order = 'YXZ'; bust.renderOrder = 7; spot.add(bust);
   /* glow and projector rings on the table */
   const pads = PAL.map(p => paintTex(1024, 1024, x => { const g = x.createRadialGradient(512, 512, 120, 512, 512, 512); g.addColorStop(0, p.soft); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024); x.strokeStyle = p.soft; for (const [r, w, d] of [[392, 3, []], [418, 9, [4, 15]], [452, 2, []], [486, 2, [60, 30]]]) { x.lineWidth = w; x.setLineDash(d); x.beginPath(); x.arc(512, 512, r, 0, 7); x.stroke(); } }));
   const pad = new THREE.Mesh(new THREE.PlaneGeometry(15, 15), flat({ map: pads[pick()], transparent: true, depthWrite: false })); pad.rotation.x = -Math.PI / 2; pad.position.y = -.4; pad.renderOrder = -1; scene.add(pad);
