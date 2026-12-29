@@ -205,10 +205,10 @@ async function start() {
     const rect = (i, r) => { x.beginPath(); x.roundRect ? x.roundRect(i, i, 1200 - 2 * i, 1720 - 2 * i, r) : x.rect(i, i, 1200 - 2 * i, 1720 - 2 * i); x.stroke(); };
     x.strokeStyle = '#c2a05e'; x.lineWidth = 6; rect(38, 56); x.lineWidth = 2; rect(56, 42);
     /* a gold sprig on each side of the title */
-    const sprig = d => { x.save(); x.translate(440 + d * 232, 1354); x.scale(d, 1); x.strokeStyle = x.fillStyle = '#b08d4a'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(50, -4, 104, -22); x.stroke(); for (const [a, b, r] of [[26, -10, -.9], [34, 8, .6], [56, -17, -.8], [64, 2, .5], [86, -26, -.9]]) { x.beginPath(); x.ellipse(a, b, 13, 5, r, 0, 7); x.fill(); } x.restore(); }; sprig(1); sprig(-1);
-    x.textAlign = 'center'; x.direction = 'ltr'; { const w = CARD.en.name.split(' '), last = w.pop(); put(x, w.join(' '), 1160, 116, 700, '#2c1a66', 440, 700); put(x, last, 1272, 116, 700, '#7a35b8', 440, 700); }
-    put(x, CARD.en.title, 1370, 60, 700, '#2c1a66', 440, 420);
-    x.globalCompositeOperation = 'multiply'; x.drawImage(logo, 300, 1410, 280, 280 * logo.height / logo.width); x.globalCompositeOperation = 'source-over';
+    const sprig = d => { x.save(); x.translate(415 + d * 232, 1290); x.scale(d, 1); x.strokeStyle = x.fillStyle = '#b08d4a'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(50, -4, 104, -22); x.stroke(); for (const [a, b, r] of [[26, -10, -.9], [34, 8, .6], [56, -17, -.8], [64, 2, .5], [86, -26, -.9]]) { x.beginPath(); x.ellipse(a, b, 13, 5, r, 0, 7); x.fill(); } x.restore(); }; sprig(1); sprig(-1);
+    x.textAlign = 'center'; x.direction = 'ltr'; put(x, CARD.en.name, 1132, 118, 700, '#2c1a66', 600, 1030);
+    put(x, CARD.en.title, 1306, 62, 700, '#7a35b8', 415, 430);
+    x.globalCompositeOperation = 'multiply'; x.drawImage(logo, 255, 1375, 320, 320 * logo.height / logo.width); x.globalCompositeOperation = 'source-over';
   }), frontMesh = face(front);
   Object.assign(frontMesh.material, { emissiveMap: front, emissive: new THREE.Color(0xf1ecff) }); frontMesh.material.userData.k = .2; card.add(frontMesh);
   /* back: QR with the contact itself, works without internet */
@@ -328,7 +328,7 @@ async function start() {
 
   /* photo medallion, stands up from the card */
   const pic = new Image(); pic.src = PHOTO; await pic.decode();
-  const medal = new THREE.Group(), RM = .82; medal.position.set(1.8, .055, 2.98); city.add(medal);
+  const medal = new THREE.Group(), RM = .95; medal.position.set(1.65, .055, 3.65); city.add(medal);
   const rim = new THREE.CylinderGeometry(RM, RM, .1, 64); mesh(rim, gold, 0, 0, -RM, medal);
   const pt = paintTex(480, 480, x => x.drawImage(pic, 0, 0, 480, 480)), pm = std({ map: pt, emissiveMap: pt, emissive: 0xffffff, emissiveIntensity: 0 });
   const disc = mesh(new THREE.CircleGeometry(RM - .06, 64), pm, 0, .056, -RM, medal); disc.rotation.x = -Math.PI / 2; disc.castShadow = false;
