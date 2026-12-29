@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>عبير أحمد الباز</title>
-<meta name="description" content="كارت عبير أحمد الباز، Science Teacher">
+<title>Abeer Ahmed Elbazz</title>
+<meta name="description" content="Abeer Ahmed Elbazz, Science Teacher">
 <meta name="theme-color" content="#1a1440">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" id="fonts" onload="this.media='all';this.ok=1">
@@ -57,14 +57,13 @@ h1{margin:0;font-size:46px;line-height:1.2;font-weight:700}
 </style>
 </head>
 <body>
-<canvas id="c" tabindex="0" role="img" aria-label="كارت شخصي مجسم يطلع منه معمل علوم: دورق وشريط DNA وكواكب وميكروسكوب"></canvas>
+<canvas id="c" tabindex="0" role="img" aria-label="3D business card with a science lab: flask, DNA, planets and microscope"></canvas>
 
 <div id="flat"><div><div class="id"><img id="pic" alt=""><b></b><span></span><img id="mark" alt="Al Forsan"></div><div id="code"></div></div></div>
 
 <div class="top">
-  <button id="share" aria-label="مشاركة"><svg viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
-  <button id="sun" aria-label="ليل ونهار"></button>
-  <button id="lang">EN</button>
+  <button id="share" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+  <button id="sun" aria-label="Day and night"></button>
 </div>
 
 <main class="panel">
@@ -77,7 +76,6 @@ h1{margin:0;font-size:46px;line-height:1.2;font-weight:700}
 <script>
 /* ============ البيانات: عدل هنا بس ============ */
 const CARD = {
-  ar: { name: "عبير أحمد الباز", title: "Science Teacher", dept: "", org: "مدارس الفرسان الأهلية، حي النزهة، المسار الدولي" },
   en: { name: "Abeer Ahmed Elbazz", title: "Science Teacher", dept: "", org: "Al Forsan National Schools, International Section" },
   phone:    "+966 56 904 2853",
   whatsapp: "",                          // لو فاضي هياخد رقم الجوال
@@ -92,10 +90,9 @@ const CARD = {
 const $ = id => document.getElementById(id), root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const T = {
-  ar: { call:'اتصال', wa:'واتساب', mail:'إيميل', qr:'الكود', back:'رجوع', save:'احفظ جهة الاتصال', copied:'الرابط اتنسخ', site:'الموقع', li:'لينكد إن', none:'البيان ده لسه ما اتضافش', local:'المشاركة هتشتغل بعد رفع الكارت على رابط', saved:'افتح الملف واضغط حفظ', scan:'وجه الكاميرا هنا لحفظ الرقم', other:'EN' },
-  en: { call:'Call', wa:'WhatsApp', mail:'Email', qr:'QR code', back:'Back', save:'Save contact', copied:'Link copied', site:'Website', li:'LinkedIn', none:'Not added yet', local:'Sharing works once the card is online', saved:'Open the file and tap save', scan:'Scan to save my contact', other:'ع' }
+  en: { call:'Call', wa:'WhatsApp', mail:'Email', qr:'QR code', back:'Back', save:'Save contact', copied:'Link copied', site:'Website', li:'LinkedIn', none:'Not added yet', local:'Sharing works once the card is online', saved:'Open the file and tap save', scan:'Scan to save my contact' }
 };
-let lang = 'ar', night = true, qrOn = false;
+const lang = 'en'; let night = true, qrOn = false;
 const digits = s => s.replace(/\D/g, '');
 const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
 
@@ -113,11 +110,10 @@ const I = {
 const svg = k => `<svg viewBox="0 0 24 24">${I[k]}</svg>`;
 function paint() {
   const t = T[lang], c = CARD[lang], wa = CARD.whatsapp || CARD.phone;
-  root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  
   $('name').textContent = document.title = c.name;
   $('dept').textContent = c.title || c.dept; $('org').textContent = c.org;
   $('flat').querySelector('b').textContent = c.name; $('flat').querySelector('span').textContent = c.title || c.dept; $('flat').classList.toggle('q', qrOn);
-  $('lang').textContent = t.other; $('lang').setAttribute('aria-label', lang === 'ar' ? 'English' : 'العربية');
   $('save').querySelector('span').textContent = t.save;
   $('links').replaceChildren(...[
     ['call', CARD.phone && 'tel:+' + digits(CARD.phone), CARD.phone],
@@ -139,16 +135,15 @@ function paint() {
   $('sun').innerHTML = svg(night ? 'sun' : 'moon');
   document.querySelector('[name=theme-color]').content = night ? '#1a1440' : '#e6def8';
 }
-$('lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; paint(); };
 $('sun').onclick = () => { night = !night; paint(); };
 
 /* ---------- contact file ---------- */
 const esc = s => String(s).replace(/([\\,;])/g, '\\$1');
 function vcard(short) {
-  const a = CARD.ar, w = a.name.split(' ');
+  const a = CARD.en, w = a.name.split(' ');
   return ['BEGIN:VCARD', 'VERSION:3.0',
     `N;CHARSET=UTF-8:${esc(w.slice(1).join(' '))};${esc(w[0])};;;`.replace(';CHARSET=UTF-8', ''), 'FN:' + esc(a.name),
-    !short && 'NICKNAME:' + esc(CARD.en.name), 'ORG:' + esc(short ? 'Al Forsan Schools' : a.org) + (short ? '' : ';' + esc(a.dept)),
+    'ORG:' + esc(short ? 'Al Forsan Schools' : a.org) + (short ? '' : ';' + esc(a.dept)),
     a.title && 'TITLE:' + esc(a.title), CARD.phone && 'TEL;TYPE=CELL:+' + digits(CARD.phone),
     CARD.email && 'EMAIL:' + CARD.email, !short && CARD.linkedin && 'URL:' + CARD.linkedin,
     !short && window.PHOTO && ('PHOTO;ENCODING=b;TYPE=JPEG:' + PHOTO.split(',')[1]).replace(/(.{74})(?=.)/g, '$1\r\n '), CARD.site && 'URL:' + CARD.site, 'END:VCARD'].filter(Boolean).join('\r\n');
@@ -211,8 +206,8 @@ async function start() {
     x.strokeStyle = '#c2a05e'; x.lineWidth = 6; rect(38, 56); x.lineWidth = 2; rect(56, 42);
     /* a gold sprig on each side of the title */
     const sprig = d => { x.save(); x.translate(440 + d * 232, 1354); x.scale(d, 1); x.strokeStyle = x.fillStyle = '#b08d4a'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(50, -4, 104, -22); x.stroke(); for (const [a, b, r] of [[26, -10, -.9], [34, 8, .6], [56, -17, -.8], [64, 2, .5], [86, -26, -.9]]) { x.beginPath(); x.ellipse(a, b, 13, 5, r, 0, 7); x.fill(); } x.restore(); }; sprig(1); sprig(-1);
-    x.textAlign = 'center'; x.direction = 'rtl'; put(x, CARD.ar.name, 1188, 142, 700, '#2c1a66', 440, 720);
-    x.direction = 'ltr'; put(x, CARD.en.name, 1284, 74, 700, '#7a35b8', 440, 700); put(x, CARD.en.title, 1370, 60, 700, '#2c1a66', 440, 420);
+    x.textAlign = 'center'; x.direction = 'ltr'; { const w = CARD.en.name.split(' '), last = w.pop(); put(x, w.join(' '), 1160, 116, 700, '#2c1a66', 440, 700); put(x, last, 1272, 116, 700, '#7a35b8', 440, 700); }
+    put(x, CARD.en.title, 1370, 60, 700, '#2c1a66', 440, 420);
     x.globalCompositeOperation = 'multiply'; x.drawImage(logo, 300, 1410, 280, 280 * logo.height / logo.width); x.globalCompositeOperation = 'source-over';
   }), frontMesh = face(front);
   Object.assign(frontMesh.material, { emissiveMap: front, emissive: new THREE.Color(0xf1ecff) }); frontMesh.material.userData.k = .2; card.add(frontMesh);
@@ -223,7 +218,7 @@ async function start() {
     const q = makeQR();
     const n = q.getModuleCount(), s = Math.floor(960 / n), o = (1200 - n * s) / 2; x.fillStyle = '#2a1c5c';
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(o + c * s, 130 + r * s, s, s);
-    x.textAlign = 'center'; x.direction = 'rtl'; put(x, T.ar.scan, 1225, 56, 700, '#6446b0'); x.direction = 'ltr'; put(x, T.en.scan, 1300, 40, 400, '#6446b0');
+    x.textAlign = 'center'; x.direction = 'ltr'; put(x, T.en.scan, 1250, 60, 700, '#6446b0');
     x.drawImage(logo, 430, 1370, 340, 340 * logo.height / logo.width);
   })));
 
